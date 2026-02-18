@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Ticket Generator</title>
+    <style>
+        body { 
+            font-family: -apple-system, sans-serif; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            margin: 0; 
+            background-color: #ffffff; 
+        }
+        .container { text-align: center; width: 90%; }
+        #qr-code { width: 280px; height: 280px; margin-bottom: 20px; }
+        .info-box { 
+            font-family: monospace; 
+            font-size: 12px; 
+            background: #f8f9fa; 
+            padding: 15px; 
+            border-radius: 8px; 
+            text-align: left; 
+            white-space: pre;
+            border: 1px solid #eee;
+            overflow-x: auto;
+        }
+        .label { font-weight: bold; margin-bottom: 5px; color: #333; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <img id="qr-code" src="" alt="Generazione QR...">
+    <span class="label">Contenuto del QR:</span>
+    <div id="debug-text" class="info-box"></div>
+</div>
+
+<script>
+    function generaTicket() {
+        const oraAttuale = new Date();
+        
+        // Estrazione componenti per l'ultimo rigo
+        const anno = oraAttuale.getFullYear();
+        const mese = String(oraAttuale.getMonth() + 1).padStart(2, '0');
+        const giorno = String(oraAttuale.getDate()).padStart(2, '0');
+        const ore = String(oraAttuale.getHours()).padStart(2, '0');
+        const minuti = String(oraAttuale.getMinutes()).padStart(2, '0');
+        const secondi = String(oraAttuale.getSeconds()).padStart(2, '0');
+        
+        // Composizione dell'ultimo rigo dinamico (ISO 8601 con fuso orario +01:00)
+        const ultimoRigo = `${anno}-${mese}-${giorno}T${ore}:${minuti}:${secondi}+01:00`;
+
+        // Costruzione del template con i primi 9 righi FISSI e il 10° DINAMICO
+        const template = `7_GIORNI
+ANM
+2026-02-17T09:36
+2026-02-23T23:59
+7EW74WE5JX
+15
+2
+4
+04a88116213edbb93ecb55720dafe0c9e5b95289e37c31ff5c8bd05f39
+${ultimoRigo}`;
+
+        // Generazione del QR Code tramite API esterna
+        const qrImg = document.getElementById('qr-code');
+        const debugDiv = document.getElementById('debug-text');
+        
+        // EncodeURIComponent serve a gestire correttamente i ritorni a capo (\n) nel QR
+        const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(template)}`;
+        
+        qrImg.src = qrUrl;
+        debugDiv.innerText = template;
+    }
+
+    // Avvio automatico all'apertura
+    window.onload = generaTicket;
+</script>
+
+</body>
+</html>
